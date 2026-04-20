@@ -1,0 +1,32 @@
+stages:
+  - test
+  - report
+
+cypress-tests:
+  stage: test
+  image: cypress/base:20
+  before_script:
+    - npm ci
+  script:
+    - npx cypress run
+  artifacts:
+    when: always
+    paths:
+      - allure-results/
+    expire_in: 7 days
+  only:
+    - main
+    - schedules
+
+allure-report:
+  stage: report
+  image: frankescobar/allure-docker-service
+  script:
+    - allure generate allure-results --clean -o allure-report
+  artifacts:
+    when: always
+    paths:
+      - allure-report/
+    expire_in: 7 days
+  dependencies:
+    - cypress-tests
